@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from services.chat_service import start_chat, send_message
+from services.chat_service import start_chat, send_message, get_history
 
 router = APIRouter()
 
@@ -29,6 +29,26 @@ def start_chat_session():
     """
     try:
         return start_chat()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get(
+    "/chat/{chat_id}/history",
+    summary="Get Chat History",
+    tags=["Chat"],
+)
+def get_chat_history(chat_id: str):
+    """
+    Retrieves the full message history for an existing chat session.
+
+    - `chat_id`: the ID returned from `/chat/start`
+
+    Returns all messages exchanged in the session from EG Assistant.
+    Useful for restoring a conversation when the user reopens the chat window.
+    """
+    try:
+        return get_history(chat_id)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
